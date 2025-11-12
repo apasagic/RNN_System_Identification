@@ -1,0 +1,32 @@
+# Reformulating neural network to use Position_k, Velocity_k, and Input_k as inputs
+# Define new weights for this case
+weights_position_velocity = np.zeros((3, 2))
+weights_position_velocity[0, 0] = Ad[0, 0]           # Contribution of Position_k to Position_{k+1}
+weights_position_velocity[1, 0] = Ad[0, 1]           # Contribution of Velocity_k to Position_{k+1}
+weights_position_velocity[2, 0] = Bd[0, 0]           # Contribution of Input_k to Position_{k+1}
+weights_position_velocity[0, 1] = Ad[1, 0]           # Contribution of Position_k to Velocity_{k+1}
+weights_position_velocity[1, 1] = Ad[1, 1]           # Contribution of Velocity_k to Velocity_{k+1}
+weights_position_velocity[2, 1] = Bd[1, 0]           # Contribution of Input_k to Velocity_{k+1}
+
+# Define a new feed-forward neural network using Keras
+model_position_velocity = Sequential()
+
+# Add a dense layer with 2 neurons (outputs) and 3 inputs (Position_k, Velocity_k, Input_k)
+model_position_velocity.add(Dense(2, input_dim=3, use_bias=False))
+
+# Set weights and biases
+model_position_velocity.layers[0].set_weights([weights_position_velocity, np.zeros(2)])  # Biases are set to 0
+0
+# Example input vector: [Position_k, Velocity_k, Input_k]
+Velocity_k = (Position_k - Position_k_minus_1) / Delta_t
+input_vector_position_velocity = np.array([[Position_k, Velocity_k, Input_k]])
+
+# Perform a forward pass to compute Position_{k+1} and Velocity_{k+1}
+output_position_velocity = model_position_velocity.predict(input_vector_position_velocity)
+
+# Extract results
+Position_k_plus_1_new = output_position_velocity[0, 0]
+Velocity_k_plus_1_new = output_position_velocity[0, 1]
+
+print(f"Position_{k+1} (from Position, Velocity) = {Position_k_plus_1_new}")
+print(f"Velocity_{k+1} (from Position, Velocity) = {Velocity_k_plus_1_new}")
